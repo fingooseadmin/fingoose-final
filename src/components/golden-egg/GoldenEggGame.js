@@ -15,7 +15,7 @@ import {
   playerColors,
   shuffle
 } from "./cards";
-import { playSound } from "./sounds";
+import { duckMusic, playSound, startMusic, stopMusic } from "./sounds";
 import { LoadingScreen, RulesPanel, TitleScreen, useFullscreen } from "./IntroScreens";
 
 const MAX_PLAYERS = 6;
@@ -463,7 +463,7 @@ function CardStage({ state, dispatch, from, sound }) {
       >
         <div className="ge-card-inner">
           <div className="ge-card-back" aria-hidden="true">
-            <img src="/assets/card-game/card-back.webp" alt="" width={480} height={744} />
+            <img src="/assets/card-game/card-back.webp" alt="" width={480} height={736} />
           </div>
           <div className="ge-card-face">
             {card.kind === "question" && (
@@ -729,19 +729,47 @@ export default function GoldenEggGame() {
   }, [muted]);
 
   const sound = useCallback((name) => {
-    if (!mutedRef.current) playSound(name);
+    if (mutedRef.current) return;
+    if (name.startsWith("honk") || name === "win" || name === "wrong") duckMusic(name === "win" ? 1.6 : 0.9);
+    playSound(name);
   }, []);
+
+  // Background music: on by default, but browsers only allow audio after
+  // the player has clicked or pressed something on the page.
+  const [musicOn, setMusicOn] = useState(true);
+  const [interacted, setInteracted] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  useEffect(() => {
+    setMusicOn(window.localStorage.getItem("fg-card-game-music") !== "0");
+    const onVisibility = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      stopMusic();
+    };
+  }, []);
+  useEffect(() => {
+    window.localStorage.setItem("fg-card-game-music", musicOn ? "1" : "0");
+  }, [musicOn]);
+  useEffect(() => {
+    if (musicOn && !muted && interacted && pageVisible && screen !== "loading") startMusic();
+    else stopMusic();
+  }, [musicOn, muted, interacted, pageVisible, screen]);
+  const markInteracted = () => { if (!interacted) setInteracted(true); };
 
   // React to game events with sound and table shake.
   const last = useRef({});
   useEffect(() => {
     const prev = last.current;
     if (state.reaction && state.reaction.id !== prev.reaction) {
-      sound(state.reaction.good ? "correct" : "wrong");
+      sound(state.reaction.good ? "correct" : "honkSad");
       if (!state.reaction.good) setShake((n) => n + 1);
     }
     if (state.banner && state.banner.id !== prev.banner) sound("turn");
-    if (state.phase === "victory" && prev.phase !== "victory") sound("win");
+    if (state.phase === "victory" && prev.phase !== "victory") {
+      sound("win");
+      setTimeout(() => sound("honkParty"), 900);
+    }
     last.current = { reaction: state.reaction?.id, banner: state.banner?.id, phase: state.phase };
   }, [state.reaction, state.banner, state.phase, sound]);
 
@@ -796,11 +824,16 @@ export default function GoldenEggGame() {
       ref={rootRef}
       data-phase={state.phase}
       data-screen={screen}
+      onPointerDown={markInteracted}
+      onKeyDown={markInteracted}
     >
       {screen === "loading" && <LoadingScreen onDone={finishLoading} />}
       {screen === "title" && (
         <TitleScreen
-          onPlay={() => { sound("turn"); setScreen("game"); }}
+          onPlay={() => { setInteracted(true); sound("honk"); setScreen("game"); }}
+          onHonk={() => { setInteracted(true); sound("honk1"); }}
+          musicOn={musicOn}
+          onMusic={() => { setInteracted(true); setMusicOn((m) => !m); }}
           onRules={() => setRulesOpen(true)}
           onFullscreen={fullscreen.toggle}
           isFullscreen={fullscreen.isFullscreen}
@@ -813,7 +846,9 @@ export default function GoldenEggGame() {
       {inGame && (
       <div className="ge-topbar">
         <div className="ge-title">
-          <img src="/assets/card-game/goose-strut.webp" alt="" width={44} height={44} />
+          <button type="button" className="ge-goose-btn" aria-label="Honk!" onClick={() => sound("honk1")}>
+            <img src="/assets/card-game/goose-strut.webp" alt="" width={44} height={44} />
+          </button>
           <div>
             <strong>Golden Egg Showdown</strong>
             {playing ? (
@@ -826,6 +861,9 @@ export default function GoldenEggGame() {
         <div className="ge-topbar-actions">
           <button type="button" className="ge-icon-btn" aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted((m) => !m)}>
             {muted ? "🔇" : "🔊"}
+          </button>
+          <button type="button" className="ge-icon-btn" aria-pressed={musicOn} aria-label={musicOn ? "Turn music off" : "Turn music on"} title="Music" onClick={() => setMusicOn((m) => !m)}>
+            <span className={musicOn ? "" : "ge-strike"}>🎵</span>
           </button>
           {fullscreenButton}
           <button type="button" className="ge-icon-btn" aria-label="How to play" title="How to play" onClick={() => setRulesOpen(true)}>
@@ -862,9 +900,9 @@ export default function GoldenEggGame() {
                   onClick={draw}
                   aria-label={`Draw a card for ${current?.name}`}
                 >
-                  <img src="/assets/card-game/card-back.webp" alt="" width={480} height={744} />
-                  <img src="/assets/card-game/card-back.webp" alt="" width={480} height={744} />
-                  <img src="/assets/card-game/card-back.webp" alt="" width={480} height={744} />
+                  <img src="/assets/card-game/card-back.webp" alt="" width={480} height={736} />
+                  <img src="/assets/card-game/card-back.webp" alt="" width={480} height={736} />
+                  <img src="/assets/card-game/card-back.webp" alt="" width={480} height={736} />
                   <span className="ge-deck-cta">Draw</span>
                 </button>
                 <span className="ge-pile-label">Deck · {state.deck.length || questions.length}</span>
@@ -872,7 +910,7 @@ export default function GoldenEggGame() {
               <div className="ge-pile">
                 <div className="ge-discard" aria-hidden="true">
                   {Array.from({ length: Math.min(state.discard, 4) }, (_, i) => (
-                    <img key={i} src="/assets/card-game/card-back.webp" alt="" width={480} height={744} style={{ "--tilt": `${(i * 37) % 13 - 6}deg` }} />
+                    <img key={i} src="/assets/card-game/card-back.webp" alt="" width={480} height={736} style={{ "--tilt": `${(i * 37) % 13 - 6}deg` }} />
                   ))}
                 </div>
                 <span className="ge-pile-label">Discard · {state.discard}</span>

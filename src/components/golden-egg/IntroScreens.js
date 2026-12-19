@@ -152,7 +152,8 @@ export function LoadingScreen({ onDone }) {
   );
 }
 
-export function TitleScreen({ onPlay, onRules, onFullscreen, isFullscreen, muted, onMute }) {
+export function TitleScreen({ onPlay, onRules, onFullscreen, isFullscreen, muted, onMute, onHonk, musicOn, onMusic }) {
+  const [squish, setSquish] = useState(0);
   useEffect(() => {
     const onKey = (event) => {
       if (event.target.closest("input, select, textarea, button, a")) return;
@@ -180,9 +181,9 @@ export function TitleScreen({ onPlay, onRules, onFullscreen, isFullscreen, muted
       </div>
 
       <div className="ge-title-cards" aria-hidden="true">
-        <img src="/assets/card-game/card-back.webp" alt="" width={480} height={744} />
-        <img src="/assets/card-game/card-back.webp" alt="" width={480} height={744} />
-        <img src="/assets/card-game/card-back.webp" alt="" width={480} height={744} />
+        <img src="/assets/card-game/card-back.webp" alt="" width={480} height={736} />
+        <img src="/assets/card-game/card-back.webp" alt="" width={480} height={736} />
+        <img src="/assets/card-game/card-back.webp" alt="" width={480} height={736} />
       </div>
 
       <h3 className="ge-logo">
@@ -195,7 +196,15 @@ export function TitleScreen({ onPlay, onRules, onFullscreen, isFullscreen, muted
         <span className="ge-logo-sub">SHOWDOWN</span>
       </h3>
 
-      <img className="ge-title-goose" src="/assets/card-game/goose-strut.webp" alt="" width={220} height={220} />
+      <button
+        type="button"
+        className="ge-goose-btn ge-title-goose-btn"
+        aria-label="Honk!"
+        onClick={() => { setSquish((n) => n + 1); onHonk(); }}
+      >
+        <img key={squish} className={`ge-title-goose${squish ? " is-squish" : ""}`} src="/assets/card-game/goose-strut.webp" alt="" width={220} height={220} />
+        {squish ? <span key={`h${squish}`} className="ge-honk-bubble" aria-hidden="true">HONK!</span> : null}
+      </button>
 
       <div className="ge-title-actions">
         <button type="button" className="ge-play-btn" onClick={onPlay}>
@@ -209,9 +218,12 @@ export function TitleScreen({ onPlay, onRules, onFullscreen, isFullscreen, muted
           <button type="button" className="ge-btn ge-btn-small" onClick={onMute} aria-pressed={!muted}>
             {muted ? "🔇 Sound off" : "🔊 Sound on"}
           </button>
+          <button type="button" className="ge-btn ge-btn-small" onClick={onMusic} aria-pressed={musicOn}>
+            {musicOn ? "🎵 Music on" : "🎵 Music off"}
+          </button>
         </div>
       </div>
-      <p className="ge-press-start">Press Enter or tap PLAY</p>
+      <p className="ge-press-start">Press Enter or tap PLAY · tap the goose to honk</p>
     </div>
   );
 }

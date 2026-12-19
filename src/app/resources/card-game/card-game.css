@@ -11,7 +11,9 @@
   --ge-orange: #ff8209;
   --ge-good: #1f9d6b;
   --ge-bad: #e0405b;
-  --ge-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ge-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ge-easy: cubic-bezier(0.33, 0, 0.67, 1);
+  --ge-easy-in: cubic-bezier(0.55, 0, 0.75, 0.2);
   font-family: var(--sans);
   color: #171c45;
 }
@@ -48,7 +50,7 @@
   padding: 12px 22px; font-weight: 700; font-size: 1rem; line-height: 1.1;
   color: var(--ge-ink); background: #fff;
   box-shadow: 0 4px 0 var(--ge-ink);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: transform 0.15s var(--ge-easy), box-shadow 0.15s var(--ge-easy), background 0.15s var(--ge-easy);
 }
 .ge-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ge-ink); }
 .ge-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ge-ink); }
@@ -68,7 +70,7 @@
 /* ---------- Top bar ---------- */
 .ge-topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
 .ge-title { display: flex; align-items: center; gap: 12px; }
-.ge-title img { width: 44px; animation: ge-waddle 1.6s ease-in-out infinite; }
+.ge-title img { width: 44px; animation: ge-waddle 1.6s var(--ge-easy) infinite; }
 .ge-title strong { display: block; font-size: clamp(1.05rem, 2.4vw, 1.35rem); font-weight: 900; letter-spacing: -0.01em; }
 .ge-title span { font-size: 0.82rem; color: #5b6080; }
 .ge-topbar-actions { display: flex; gap: 8px; align-items: center; }
@@ -76,11 +78,11 @@
 /* ---------- Setup ---------- */
 .ge-setup { max-width: 560px; margin: 0 auto; display: grid; gap: 16px; animation: ge-rise 0.5s var(--ge-ease) both; }
 .ge-setup-head { display: flex; gap: 18px; align-items: center; }
-.ge-setup-card { width: 84px; border-radius: 10px; transform: rotate(-8deg); box-shadow: 4px 6px 0 var(--ge-ink); animation: ge-float 3s ease-in-out infinite; }
+.ge-setup-card { width: 84px; border-radius: 10px; transform: rotate(-8deg); box-shadow: 4px 6px 0 var(--ge-ink); animation: ge-float 3s var(--ge-easy) infinite; }
 .ge-setup-head h3 { margin: 0 0 4px; font-size: 1.5rem; }
 .ge-setup-head p { margin: 0; color: #5b6080; }
 .ge-player-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.ge-player-list li { display: flex; gap: 10px; align-items: center; animation: ge-slide-in 0.35s ease both; }
+.ge-player-list li { display: flex; gap: 10px; align-items: center; animation: ge-slide-in 0.35s var(--ge-easy) both; }
 .ge-player-dot {
   width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
   background: var(--player); color: #fff; font-weight: 800;
@@ -105,7 +107,7 @@
 .ge-scoreboard li.is-active { border-color: var(--player); box-shadow: 0 0 0 4px color-mix(in srgb, var(--player) 18%, transparent); transform: translateX(6px); }
 .ge-scoreboard li.is-active::before {
   content: "▶"; position: absolute; left: -16px; top: 12px; color: var(--player); font-size: 0.8rem;
-  animation: ge-nudge 0.9s ease-in-out infinite;
+  animation: ge-nudge 0.9s var(--ge-easy) infinite;
 }
 .ge-score-head { display: flex; justify-content: space-between; align-items: baseline; position: relative; }
 .ge-score-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -120,13 +122,13 @@
 .ge-badges span.is-bad { background: #ffe0e6; }
 .ge-pop {
   position: absolute; right: 0; top: -6px; font-weight: 900; font-size: 1.3rem; pointer-events: none;
-  animation: ge-pop 1.3s ease-out forwards;
+  animation: ge-pop 1.3s var(--ge-ease) forwards;
 }
 .ge-pop.is-up { color: var(--ge-good); }
 .ge-pop.is-down { color: var(--ge-bad); }
 
 .ge-table { position: relative; display: grid; place-items: center; min-height: 420px; }
-.ge-table[data-shake] { animation: ge-shake 0.4s ease; }
+.ge-table[data-shake] { animation: ge-shake 0.4s var(--ge-easy); }
 .ge-table-wood {
   position: absolute; width: min(100%, 440px); aspect-ratio: 1; object-fit: cover; border-radius: 50%;
   filter: drop-shadow(0 18px 30px rgba(23, 28, 69, 0.3)); pointer-events: none;
@@ -137,7 +139,7 @@
   font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
   background: #fff; border: 2px solid var(--ge-ink); border-radius: 999px; padding: 3px 10px;
 }
-.ge-deck, .ge-discard { position: relative; width: clamp(92px, 14vw, 128px); aspect-ratio: 480 / 744; }
+.ge-deck, .ge-discard { position: relative; width: clamp(92px, 14vw, 128px); aspect-ratio: 480 / 736; }
 .ge-deck { padding: 0; border: 0; background: none; }
 .ge-deck img, .ge-discard img {
   position: absolute; inset: 0; width: 100%; border-radius: 10px;
@@ -146,7 +148,7 @@
 .ge-deck img:nth-child(1) { transform: translate(6px, 6px) rotate(3deg); }
 .ge-deck img:nth-child(2) { transform: translate(3px, 3px) rotate(1.5deg); }
 .ge-deck img:nth-child(3) { transition: transform 0.25s var(--ge-ease); }
-.ge-deck:not(:disabled) img:nth-child(3) { animation: ge-beckon 2.2s ease-in-out infinite; }
+.ge-deck:not(:disabled) img:nth-child(3) { animation: ge-beckon 2.2s var(--ge-easy) infinite; }
 .ge-deck:not(:disabled):hover img:nth-child(3) { animation: none; transform: translateY(-12px) rotate(-4deg); }
 .ge-deck:disabled { opacity: 0.85; }
 .ge-deck-cta {
@@ -156,7 +158,7 @@
 }
 .ge-deck:disabled .ge-deck-cta { display: none; }
 .ge-discard { border: 2.5px dashed rgba(255, 255, 255, 0.7); border-radius: 12px; }
-.ge-discard img { transform: rotate(var(--tilt)); animation: ge-land 0.35s ease-out both; }
+.ge-discard img { transform: rotate(var(--tilt)); animation: ge-land 0.35s var(--ge-ease) both; }
 .ge-table-prompt {
   position: absolute; bottom: 4%; left: 50%; translate: -50% 0; white-space: nowrap; margin: 0; padding: 8px 16px; background: #fff; border-radius: 999px;
   border: 2px solid var(--ge-ink); font-weight: 600; animation: ge-rise 0.4s var(--ge-ease) both;
@@ -171,29 +173,29 @@
 
 /* ---------- Card stage ---------- */
 .ge-stage { position: fixed; inset: 0; z-index: 15000; display: grid; place-items: center; padding: 16px; }
-.ge-stage-backdrop { position: absolute; inset: 0; background: rgba(13, 20, 58, 0.62); backdrop-filter: blur(3px); animation: ge-fade 0.3s ease both; }
+.ge-stage-backdrop { position: absolute; inset: 0; background: rgba(13, 20, 58, 0.62); backdrop-filter: blur(3px); animation: ge-fade 0.3s var(--ge-easy) both; }
 
 .ge-play-card {
-  position: relative; width: min(420px, calc(100vw - 32px)); height: min(580px, calc(100dvh - 32px));
+  position: relative; width: min(400px, calc(100vw - 32px), calc((100dvh - 32px) * 0.652)); aspect-ratio: 480 / 736;
   perspective: 1400px; outline: none;
-  animation: ge-deal 0.55s var(--ge-ease) both;
+  animation: ge-deal 0.7s var(--ge-ease) both;
 }
-.ge-play-card.is-leaving { animation: ge-discard 0.38s ease-in forwards; }
+.ge-play-card.is-leaving { animation: ge-discard 0.45s var(--ge-easy-in) forwards; }
 .ge-card-inner {
   position: absolute; inset: 0; transform-style: preserve-3d;
-  transition: transform 0.7s var(--ge-ease);
+  transition: transform 0.8s var(--ge-easy);
 }
 .ge-play-card.is-flipped .ge-card-inner { transform: rotateY(180deg); }
-.ge-play-card.is-wrong .ge-card-face { animation: ge-shake 0.4s ease; }
+.ge-play-card.is-wrong .ge-card-face { animation: ge-shake 0.4s var(--ge-easy); }
 .ge-card-back, .ge-card-face {
-  position: absolute; inset: 0; border-radius: 24px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  position: absolute; inset: 0; border-radius: 22px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
-.ge-card-back img { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; }
+.ge-card-back img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.35)); }
 .ge-card-face {
   transform: rotateY(180deg); background: #fff; border: 4px solid var(--ge-ink);
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35); overflow: hidden; display: flex;
 }
-.ge-tone-egg .ge-card-face { background: radial-gradient(circle at 50% 20%, #fff8d6, #ffe08a 70%, #ffc42e); animation: ge-glow 1.6s ease-in-out infinite; }
+.ge-tone-egg .ge-card-face { background: radial-gradient(circle at 50% 20%, #fff8d6, #ffe08a 70%, #ffc42e); animation: ge-glow 1.6s var(--ge-easy) infinite; }
 .ge-tone-dare .ge-card-face { background: linear-gradient(160deg, #fbefff, #ffe6ee); }
 
 .ge-face { flex: 1; display: flex; flex-direction: column; padding: 22px; gap: 12px; overflow-y: auto; text-align: center; align-items: center; }
@@ -203,16 +205,16 @@
 .ge-diff-medium { background: #fff1d6; color: #9a5a00; }
 .ge-diff-hard { background: #ffe0e6; color: #a3213b; }
 .ge-chip-points { background: var(--ge-gold-soft); color: #7a5200; }
-.ge-face-art { width: 96px; animation: ge-float 3s ease-in-out infinite; }
+.ge-face-art { width: 96px; animation: ge-float 3s var(--ge-easy) infinite; }
 .ge-question { margin: 0; font-size: clamp(1.1rem, 3.6vw, 1.35rem); line-height: 1.3; font-weight: 800; }
 .ge-options { display: grid; gap: 8px; width: 100%; }
 .ge-option {
   display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
   padding: 10px 12px; border-radius: 14px; border: 2px solid rgba(23, 28, 69, 0.18); background: #fff;
   font-weight: 600; font-size: 0.95rem; line-height: 1.25; color: var(--ge-ink);
-  transition: transform 0.15s ease, border-color 0.15s, background 0.15s;
+  transition: transform 0.15s var(--ge-easy), border-color 0.15s, background 0.15s;
 }
-.ge-options > .ge-option { animation: ge-slide-in 0.35s ease both; }
+.ge-options > .ge-option { animation: ge-slide-in 0.35s var(--ge-easy) both; }
 .ge-options > .ge-option:nth-child(2) { animation-delay: 0.05s; }
 .ge-options > .ge-option:nth-child(3) { animation-delay: 0.1s; }
 .ge-options > .ge-option:nth-child(4) { animation-delay: 0.15s; }
@@ -249,15 +251,15 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
 }
 .ge-face-egg h3, .ge-face-dare h3 { margin: 0; font-size: 1.5rem; font-weight: 900; line-height: 1.2; }
 .ge-face-egg p, .ge-face-dare p { margin: 0; }
-.ge-egg-emoji { font-size: 3rem; animation: ge-bounce 1.4s ease-in-out infinite; }
+.ge-egg-emoji { font-size: 3rem; animation: ge-bounce 1.4s var(--ge-easy) infinite; }
 .ge-face-egg .ge-btn, .ge-face-dare .ge-btn { width: 100%; }
 .ge-dare-for { font-weight: 700; color: #8a3aa0; }
-.ge-wobble { animation: ge-wobble 1.8s ease-in-out infinite; }
+.ge-wobble { animation: ge-wobble 1.8s var(--ge-easy) infinite; }
 .ge-targets { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .ge-targets legend { font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; padding: 0; width: 100%; }
 .ge-target {
   padding: 10px; border-radius: 12px; border: 2px solid var(--player); background: #fff; font-weight: 700; color: var(--ge-ink);
-  transition: transform 0.15s ease, background 0.15s;
+  transition: transform 0.15s var(--ge-easy), background 0.15s;
 }
 .ge-target small { opacity: 0.6; margin-left: 4px; }
 .ge-target.is-on { background: var(--player); color: #fff; transform: scale(1.04); }
@@ -265,7 +267,7 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
 .ge-burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }
 .ge-burst span {
   position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--ge-gold);
-  animation: ge-ray 0.7s ease-out forwards; transform: rotate(var(--a)) translateY(0);
+  animation: ge-ray 0.7s var(--ge-ease) forwards; transform: rotate(var(--a)) translateY(0);
 }
 
 /* ---------- Overlays ---------- */
@@ -286,8 +288,8 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
   display: grid; justify-items: center; animation: ge-reaction 1.3s var(--ge-ease) forwards;
 }
 .ge-reaction img { width: 120px; }
-.ge-reaction.is-good img { animation: ge-hop 0.5s ease-in-out 2; }
-.ge-reaction.is-bad img { animation: ge-wobble 0.5s ease-in-out 2; }
+.ge-reaction.is-good img { animation: ge-hop 0.5s var(--ge-easy) 2; }
+.ge-reaction.is-bad img { animation: ge-wobble 0.5s var(--ge-easy) 2; }
 .ge-reaction-bubble {
   background: #fff; border: 3px solid var(--ge-ink); border-radius: 18px; padding: 8px 14px;
   font-weight: 900; font-size: 1.2rem; white-space: nowrap; margin-bottom: 6px;
@@ -300,14 +302,14 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
 
 /* ---------- Victory ---------- */
 .ge-victory { max-width: 520px; margin: 0 auto; display: grid; justify-items: center; gap: 10px; text-align: center; animation: ge-rise 0.5s var(--ge-ease) both; }
-.ge-crown { font-size: 2.6rem; animation: ge-bounce 1.4s ease-in-out infinite; }
-.ge-victory-goose { width: 150px; animation: ge-hop 0.8s ease-in-out infinite; }
+.ge-crown { font-size: 2.6rem; animation: ge-bounce 1.4s var(--ge-easy) infinite; }
+.ge-victory-goose { width: 150px; animation: ge-hop 0.8s var(--ge-easy) infinite; }
 .ge-victory h3 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 900; color: var(--ge-blue); }
 .ge-victory-name { margin: 0; font-weight: 700; font-size: 1.1rem; }
 .ge-ranking { list-style: none; margin: 8px 0; padding: 0; width: 100%; display: grid; gap: 8px; }
 .ge-ranking li {
   display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #fff;
-  border: 2px solid var(--player); animation: ge-slide-in 0.4s ease both;
+  border: 2px solid var(--player); animation: ge-slide-in 0.4s var(--ge-easy) both;
 }
 .ge-ranking li:nth-child(2) { animation-delay: 0.08s; }
 .ge-ranking li:nth-child(3) { animation-delay: 0.16s; }
@@ -343,7 +345,7 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
 @keyframes ge-nudge { 50% { transform: translateX(4px); } }
 @keyframes ge-bump { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }
 @keyframes ge-pop { 0% { opacity: 0; transform: translateY(6px) scale(0.6); } 20% { opacity: 1; transform: translateY(-10px) scale(1.2); } 100% { opacity: 0; transform: translateY(-40px) scale(1); } }
-@keyframes ge-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px) rotate(-1deg); } 40% { transform: translateX(9px) rotate(1deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+@keyframes ge-shake { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-9px) rotate(-1deg); } 35% { transform: translateX(7px) rotate(0.8deg); } 55% { transform: translateX(-4px); } 75% { transform: translateX(2px); } }
 @keyframes ge-land { from { transform: translateY(-30px) rotate(0) scale(1.1); opacity: 0; } }
 @keyframes ge-glow { 50% { box-shadow: 0 0 60px rgba(255, 196, 46, 0.9), 0 30px 60px rgba(0, 0, 0, 0.35); } }
 @keyframes ge-stamp { from { transform: rotate(-4deg) scale(2.4); opacity: 0; } }
@@ -402,7 +404,7 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
   color: #fff; text-align: center;
   background: radial-gradient(circle at 50% 40%, #5566e0, #3c4cba 55%, #1d2670);
 }
-.ge-loading-egg { position: relative; width: 84px; height: 106px; animation: ge-egg-rock 0.9s ease-in-out infinite; }
+.ge-loading-egg { position: relative; width: 84px; height: 106px; animation: ge-egg-rock 0.9s var(--ge-easy) infinite; }
 .ge-loading-shell {
   position: absolute; inset: 0; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
   background: radial-gradient(circle at 35% 30%, #fff6c9, #ffc42e 55%, #e59a00);
@@ -421,9 +423,9 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
 .ge-loading-bar > span {
   position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
   background: repeating-linear-gradient(-45deg, #ffc42e 0 10px, #ffb200 10px 20px);
-  animation: ge-stripes 0.6s linear infinite; transition: width 0.3s ease;
+  animation: ge-stripes 0.6s linear infinite; transition: width 0.3s var(--ge-easy);
 }
-.ge-loading-bar img { position: absolute; bottom: 8px; width: 40px; transform: translateX(-50%); transition: left 0.3s ease; animation: ge-waddle 0.5s ease-in-out infinite; }
+.ge-loading-bar img { position: absolute; bottom: 8px; width: 40px; transform: translateX(-50%); transition: left 0.3s var(--ge-easy); animation: ge-waddle 0.5s var(--ge-easy) infinite; }
 .ge-loading-tip { margin: 0; font-weight: 600; opacity: 0.9; min-height: 1.5em; }
 .ge-loading-tip span { font-weight: 900; margin-left: 6px; color: #ffc42e; }
 
@@ -442,20 +444,20 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
 .ge-title-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .ge-floater {
   position: absolute; font-size: clamp(1.4rem, 3vw, 2.2rem);
-  animation: ge-drift calc(5s + var(--i) * 0.6s) ease-in-out infinite; animation-delay: calc(var(--i) * -0.7s);
+  animation: ge-drift calc(5s + var(--i) * 0.6s) var(--ge-easy) infinite; animation-delay: calc(var(--i) * -0.7s);
   filter: drop-shadow(2px 3px 0 rgba(23, 28, 69, 0.5));
 }
 .ge-title-cards { position: absolute; z-index: -1; bottom: -40px; left: 50%; width: 0; }
 .ge-title-cards img {
   position: absolute; bottom: 0; width: clamp(90px, 13vw, 130px); border-radius: 10px;
   transform-origin: 50% 120%; box-shadow: 0 6px 0 rgba(23, 28, 69, 0.4);
-  animation: ge-fan 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: ge-fan 0.9s var(--ge-ease) both;
 }
 .ge-title-cards img:nth-child(1) { --r: -22deg; left: -190px; animation-delay: 0.15s; }
 .ge-title-cards img:nth-child(2) { --r: 0deg; left: -60px; bottom: 10px; animation-delay: 0.25s; }
 .ge-title-cards img:nth-child(3) { --r: 22deg; left: 70px; animation-delay: 0.35s; }
 
-.ge-logo { margin: 0; display: grid; justify-items: center; line-height: 0.95; animation: ge-logo-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.ge-logo { margin: 0; display: grid; justify-items: center; line-height: 0.95; animation: ge-logo-in 0.8s var(--ge-ease) both; }
 .ge-logo-small {
   font-size: clamp(0.85rem, 2vw, 1.05rem); font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase;
   background: #171c45; padding: 4px 14px; border-radius: 999px; margin-bottom: 10px;
@@ -465,37 +467,37 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
   display: inline-block; color: #ffc42e;
   -webkit-text-stroke: 3px #171c45; paint-order: stroke fill;
   text-shadow: 0 6px 0 #171c45;
-  animation: ge-letter 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.08s);
+  animation: ge-letter 2.4s var(--ge-easy) infinite; animation-delay: calc(var(--i) * 0.08s);
 }
 .ge-logo-sub {
   margin-top: 6px; font-size: clamp(1.4rem, 4.6vw, 2.6rem); font-weight: 900; letter-spacing: 0.18em; color: #fff;
   -webkit-text-stroke: 2px #171c45; paint-order: stroke fill; text-shadow: 0 4px 0 #171c45;
   background: #ff8209; padding: 2px 18px 6px; border: 3px solid #171c45; border-radius: 14px; transform: rotate(-2deg);
 }
-.ge-title-goose { width: clamp(110px, 18vw, 170px); margin: 4px 0 -4px; animation: ge-hop 0.9s ease-in-out infinite; filter: drop-shadow(0 10px 0 rgba(23, 28, 69, 0.35)); }
+.ge-title-goose { width: clamp(110px, 18vw, 170px); margin: 4px 0 -4px; animation: ge-hop 0.9s var(--ge-easy) infinite; filter: drop-shadow(0 10px 0 rgba(23, 28, 69, 0.35)); }
 .ge-title-actions { display: grid; justify-items: center; gap: 12px; position: relative; }
 .ge-play-btn {
   font: inherit; font-weight: 900; font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: 0.08em; color: #171c45;
   padding: 14px 54px; border-radius: 20px; border: 4px solid #171c45; cursor: pointer;
   background: linear-gradient(180deg, #ffe27a, #ffc42e 50%, #ffb200 51%, #ff9d00);
   box-shadow: 0 8px 0 #171c45, 0 0 0 0 rgba(255, 196, 46, 0.6);
-  animation: ge-play-pulse 1.6s ease-in-out infinite;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  animation: ge-play-pulse 1.6s var(--ge-easy) infinite;
+  transition: transform 0.12s var(--ge-easy), box-shadow 0.12s var(--ge-easy);
 }
 .ge-play-btn:hover { transform: translateY(-3px) scale(1.04); }
 .ge-play-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #171c45; }
 .ge-title-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .ge-title-row .ge-btn { background: #fff; }
-.ge-press-start { margin: 6px 0 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; animation: ge-blink 1.2s steps(2, start) infinite; }
+.ge-press-start { margin: 6px 0 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; animation: ge-blink 1.6s var(--ge-easy) infinite; }
 
 /* ---------- Rules panel ---------- */
 .ge-rules-overlay {
   position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px;
-  background: rgba(13, 20, 58, 0.6); backdrop-filter: blur(3px); animation: ge-fade 0.2s ease both;
+  background: rgba(13, 20, 58, 0.6); backdrop-filter: blur(3px); animation: ge-fade 0.2s var(--ge-easy) both;
 }
 .ge-rules-panel {
   width: min(460px, 100%); background: #fffdf6; color: #171c45; border: 4px solid #171c45; border-radius: 24px;
-  box-shadow: 8px 8px 0 #171c45; padding: 22px; display: grid; gap: 10px; animation: ge-rise 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  box-shadow: 8px 8px 0 #171c45; padding: 22px; display: grid; gap: 10px; animation: ge-rise 0.35s var(--ge-ease) both;
 }
 .ge-rules-panel h3 { margin: 0; font-size: 1.5rem; font-weight: 900; }
 .ge-rules-panel ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
@@ -528,7 +530,7 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
 @keyframes ge-logo-in { from { transform: scale(0.3) rotate(-8deg); opacity: 0; } }
 @keyframes ge-letter { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px) rotate(-3deg); } }
 @keyframes ge-play-pulse { 50% { box-shadow: 0 8px 0 #171c45, 0 0 0 14px rgba(255, 196, 46, 0); } 0% { box-shadow: 0 8px 0 #171c45, 0 0 0 0 rgba(255, 196, 46, 0.6); } }
-@keyframes ge-blink { to { visibility: hidden; } }
+@keyframes ge-blink { 50% { opacity: 0.25; } }
 
 @media (max-width: 560px) {
   .ge-topbar { flex-wrap: wrap; }
@@ -544,3 +546,25 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
 @media (prefers-reduced-motion: reduce) {
   .ge-title-screen::before { animation: none; }
 }
+
+/* Every looping/keyframed motion uses After Effects-style easy ease between keys. */
+.ge-root *, .ge-portal * { animation-timing-function: var(--ge-easy); }
+.ge-play-card, .ge-root .ge-rise, .ge-logo, .ge-setup, .ge-victory, .ge-rules-panel, .ge-turn-banner, .ge-reaction { animation-timing-function: var(--ge-ease); }
+.ge-play-card.is-leaving { animation-timing-function: var(--ge-easy-in); }
+.ge-loading-bar > span, .ge-title-screen::before { animation-timing-function: linear; }
+.ge-confetti span { animation-timing-function: cubic-bezier(0.25, 0.4, 0.55, 1); }
+
+/* ---------- Honkable geese ---------- */
+.ge-goose-btn { padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.ge-title-goose-btn { margin: 4px 0 -4px; }
+.ge-title-goose-btn .ge-title-goose { margin: 0; }
+.ge-title-goose.is-squish { animation: ge-squish 0.5s var(--ge-ease), ge-hop 0.9s var(--ge-easy) 0.5s infinite; }
+.ge-honk-bubble {
+  position: absolute; top: 6%; right: -34%; font-weight: 900; font-size: 1.1rem; color: #171c45;
+  background: #fff; border: 3px solid #171c45; border-radius: 14px; padding: 2px 10px; transform: rotate(8deg);
+  animation: ge-honk-pop 0.9s var(--ge-ease) forwards;
+}
+.ge-strike { position: relative; opacity: 0.45; }
+.ge-strike::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; background: #171c45; transform: rotate(-35deg); }
+@keyframes ge-squish { 0% { transform: scale(1, 1); } 30% { transform: scale(1.18, 0.82); } 60% { transform: scale(0.92, 1.1); } 100% { transform: scale(1, 1); } }
+@keyframes ge-honk-pop { 0% { opacity: 0; transform: rotate(8deg) scale(0.4); } 25% { opacity: 1; transform: rotate(8deg) scale(1.1); } 75% { opacity: 1; transform: rotate(8deg) scale(1) translateY(-6px); } 100% { opacity: 0; transform: rotate(8deg) translateY(-16px); } }
