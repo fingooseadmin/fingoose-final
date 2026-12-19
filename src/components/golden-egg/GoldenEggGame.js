@@ -268,17 +268,13 @@ function reducer(state, action) {
 /* ------------------------------------------------------------------ */
 
 // Overlays render into <body> so page transforms can't trap position: fixed.
-// In native fullscreen only the fullscreen element is painted, so render into it then.
-function Portal({ target, children }) {
-  const [host, setHost] = useState(null);
-  useEffect(() => setHost(target || document.body), [target]);
-  return host ? createPortal(<div className="ge-portal">{children}</div>, host) : null;
-}
-
 function Confetti({ burst }) {
   const [pieces, setPieces] = useState([]);
+  const [fall, setFall] = useState(600);
+  const boxRef = useRef(null);
   useEffect(() => {
     if (!burst) return undefined;
+    setFall((boxRef.current?.parentElement?.clientHeight || 600) + 40);
     const colors = ["#ffb200", "#ff8209", "#3c4cba", "#bdc9ff", "#1f9d6b", "#ffffff"];
     setPieces(
       Array.from({ length: 70 }, (_, i) => ({
@@ -297,9 +293,8 @@ function Confetti({ burst }) {
     return () => clearTimeout(timer);
   }, [burst]);
 
-  if (!pieces.length) return null;
   return (
-    <div className="ge-confetti" aria-hidden="true">
+    <div className="ge-confetti" aria-hidden="true" ref={boxRef} style={{ "--fall": `${fall}px` }}>
       {pieces.map((p) => (
         <span
           key={p.id}
@@ -399,7 +394,7 @@ function Scoreboard({ players, turn, goal, pop }) {
 /* The face-up card in the middle of the screen                        */
 /* ------------------------------------------------------------------ */
 
-function CardStage({ state, dispatch, from, sound }) {
+function CardStage({ state, dispatch, geo, sound }) {
   const { card, players, turn } = state;
   const [flipped, setFlipped] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -454,7 +449,17 @@ function CardStage({ state, dispatch, from, sound }) {
         className={`ge-play-card ge-tone-${tone}${flipped ? " is-flipped" : ""}${leaving ? " is-leaving" : ""}${
           card.picked && !card.right ? " is-wrong" : ""
         }${card.picked && card.right ? " is-right" : ""}`}
-        style={{ "--from-x": `${from.x}px`, "--from-y": `${from.y}px` }}
+        style={{
+          left: geo.cx,
+          top: geo.cy,
+          width: geo.w,
+          height: geo.h,
+          marginLeft: -geo.w / 2,
+          marginTop: -geo.h / 2,
+          "--from-x": `${geo.fromX}px`,
+          "--from-y": `${geo.fromY}px`,
+          "--card-scale": Math.min(1, geo.w / 400)
+        }}
         role="dialog"
         aria-modal="true"
         aria-label={card.kind === "question" ? "Question card" : card.kind === "egg" ? "Golden Egg card" : "Silly Goose dare"}
@@ -489,6 +494,10 @@ function CardStage({ state, dispatch, from, sound }) {
 
 function QuestionFace({ card, player, dispatch, onDone }) {
   const { q, options, picked, right, delta } = card;
+  const nextRef = useRef(null);
+  useEffect(() => {
+    if (picked) nextRef.current?.focus({ preventScroll: true });
+  }, [picked]);
   return (
     <div className="ge-face ge-face-question">
       <div className="ge-face-top">
@@ -513,6 +522,7 @@ function QuestionFace({ card, player, dispatch, onDone }) {
       ) : (
         <div className="ge-result" aria-live="polite">
           <div className={`ge-result-stamp ${right ? "is-right" : "is-wrong"}`}>{right ? "🥚 Golden answer!" : "🪿 Silly goose!"}</div>
+          <div className="ge-result-scroll">
           <div className="ge-options is-answered">
             {options.map((option, i) => (
               <div
@@ -527,11 +537,12 @@ function QuestionFace({ card, player, dispatch, onDone }) {
           <p className="ge-explain">
             <strong>Why:</strong> {q.explanation}
           </p>
+          </div>
           <div className="ge-result-foot">
-            <span className={`ge-delta ${delta >= 0 ? "is-up" : "is-down"}`}>
-              {delta > 0 ? `+${delta}` : delta} points
+            <span className={`ge-delta ${right ? "is-up" : "is-down"}`}>
+              {right ? `+${delta}` : delta ? `−${Math.abs(delta)}` : "0"} points
             </span>
-            <button type="button" className="ge-btn ge-btn-primary" onClick={onDone} autoFocus>
+            <button type="button" className="ge-btn ge-btn-primary" onClick={onDone} ref={nextRef}>
               {right ? "Next turn" : "Face the goose"} →
             </button>
           </div>
@@ -706,17 +717,17 @@ function Victory({ players, onRematch, onReset }) {
 export default function GoldenEggGame() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [muted, setMuted] = useState(false);
-  const [from, setFrom] = useState({ x: 0, y: 0 });
+  const [geo, setGeo] = useState({ cx: 0, cy: 0, w: 360, h: 552, fromX: 0, fromY: 0 });
   const [shake, setShake] = useState(0);
   const deckRef = useRef(null);
   const mutedRef = useRef(false);
   const rootRef = useRef(null);
   const [screen, setScreen] = useState("loading");
   const [rulesOpen, setRulesOpen] = useState(false);
-  const [rootEl, setRootEl] = useState(null);
   const fullscreen = useFullscreen(rootRef);
+  const fullscreenModeRef = useRef(null);
+  fullscreenModeRef.current = fullscreen.mode;
   const finishLoading = useCallback(() => setScreen("title"), []);
-  useEffect(() => setRootEl(rootRef.current), []);
 
   // Load and persist the mute preference.
   useEffect(() => {
@@ -773,15 +784,75 @@ export default function GoldenEggGame() {
     last.current = { reaction: state.reaction?.id, banner: state.banner?.id, phase: state.phase };
   }, [state.reaction, state.banner, state.phase, sound]);
 
+  // Where the face-up card sits: centred in the visible part of the game box
+  // (or the screen, in fullscreen), sized to fit, dealt from the deck.
+  const headerHeight = () =>
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fg-fixed-header-height")) || 0;
+
+  // Outside fullscreen, bring the game box into view (below the site header).
+  const bringIntoView = useCallback(() => {
+    const root = rootRef.current;
+    if (!root || fullscreenModeRef.current) return;
+    const box = root.getBoundingClientRect();
+    const top = headerHeight() + 8;
+    if (box.top < top - 1 || box.bottom > window.innerHeight + 1) {
+      const fits = box.height <= window.innerHeight - top;
+      const delta = fits && box.top >= top ? box.bottom - window.innerHeight + 8 : box.top - top;
+      window.scrollBy({ top: delta, behavior: "instant" });
+    }
+  }, []);
+
+  const measure = useCallback(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const box = root.getBoundingClientRect();
+    const full = Boolean(fullscreenModeRef.current);
+    const area = full ? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight } : box;
+    const pad = area.width < 480 ? 12 : 20;
+    const usableHeight = full ? area.height : Math.min(box.height, window.innerHeight - headerHeight());
+    // Card keeps its playing-card shape when there's room; on short screens it
+    // stays wide and gets shorter, so the text still fits.
+    const w = Math.round(Math.min(400, area.width - pad * 2));
+    const h = Math.round(Math.min(w * (736 / 480), usableHeight - pad * 2));
+    let cy = area.height / 2;
+    if (!full) {
+      const visTop = Math.max(box.top, headerHeight());
+      const visBottom = Math.min(box.bottom, window.innerHeight);
+      if (visBottom > visTop) cy = (visTop + visBottom) / 2 - box.top;
+      cy = Math.min(Math.max(cy, h / 2 + pad), box.height - h / 2 - pad);
+    }
+    const cx = area.width / 2;
+    const deck = deckRef.current?.getBoundingClientRect();
+    const fromX = deck ? deck.left + deck.width / 2 - area.left - cx : 0;
+    const fromY = deck ? deck.top + deck.height / 2 - area.top - cy : 0;
+    setGeo({ cx, cy, w, h, fromX, fromY });
+  }, []);
+
   const draw = useCallback(() => {
     if (state.phase !== "table") return;
-    const rect = deckRef.current?.getBoundingClientRect();
-    if (rect) {
-      setFrom({ x: rect.left + rect.width / 2 - window.innerWidth / 2, y: rect.top + rect.height / 2 - window.innerHeight / 2 });
-    }
+    bringIntoView();
+    measure();
     sound("draw");
     dispatch({ type: "draw" });
-  }, [state.phase, sound]);
+  }, [state.phase, sound, measure, bringIntoView]);
+
+  // When a game starts or ends, line the box up so the turn banner is visible.
+  const prevPhase = useRef(state.phase);
+  useEffect(() => {
+    const before = prevPhase.current;
+    prevPhase.current = state.phase;
+    if ((before === "setup" && state.phase === "table") || (before !== "victory" && state.phase === "victory")) {
+      requestAnimationFrame(bringIntoView);
+    }
+  }, [state.phase, bringIntoView]);
+
+  // Keep the card fitted if the window or fullscreen state changes mid-card.
+  useEffect(() => {
+    if (state.phase !== "card") return undefined;
+    const onResize = () => measure();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [state.phase, measure]);
 
   // Space / Enter on the table draws a card.
   useEffect(() => {
@@ -934,12 +1005,13 @@ export default function GoldenEggGame() {
         <Victory players={state.players} onRematch={() => dispatch({ type: "rematch" })} onReset={() => dispatch({ type: "reset" })} />
       )}
 
-      <Portal target={fullscreen.mode === "native" ? rootEl : null}>
-        {state.phase === "card" && state.card ? <CardStage state={state} dispatch={dispatch} from={from} sound={sound} /> : null}
+      {/* Pop-ups live inside the game box, so they never spill onto the page. */}
+      <div className="ge-layer">
+        {state.phase === "card" && state.card ? <CardStage state={state} dispatch={dispatch} geo={geo} sound={sound} /> : null}
         <TurnBanner banner={state.phase === "table" ? state.banner : null} />
         <Reaction reaction={state.reaction} />
         <Confetti burst={state.confetti} />
-      </Portal>
+      </div>
       <p className="sr-only" aria-live="polite">{state.log}</p>
     </div>
   );

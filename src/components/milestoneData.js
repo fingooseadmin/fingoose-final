@@ -54,7 +54,7 @@ export const milestones = [
     note: "A quick-fire quiz game: race to 100 points, and every wrong answer earns a silly goose dare.",
     icon: "spark",
     color: "mint",
-    href: "https://fingoose-cardgame.base44.app/",
+    href: "/resources/games/golden-egg-showdown/",
     linkLabel: "Play the card game"
   },
   {

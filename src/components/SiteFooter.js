@@ -19,7 +19,7 @@ const columns = [
       ["Workshops", "/resources/workshops"],
       ["Online Course", "/course"],
       ["Children’s Books", "/resources/books"],
-      ["Card Game", "/resources/card-game"]
+      ["Games", "/resources/games"]
     ]
   },
   {

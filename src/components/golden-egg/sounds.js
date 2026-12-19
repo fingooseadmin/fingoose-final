@@ -50,7 +50,7 @@ function swish(ac, { start = 0, at, length = 0.18, volume = 0.12, from = 1800, t
 
 // A goose honk: two detuned, buzzy oscillators with a pitch "crack" and
 // vibrato, pushed through nasal formant filters.
-function honk(ac, { start = 0, pitch = 1, length = 0.24, volume = 0.22 } = {}) {
+function honk(ac, { start = 0, pitch = 1, length = 0.24, volume = 0.075 } = {}) {
   const t = ac.currentTime + start;
   const out = ac.createGain();
   out.gain.setValueAtTime(0.0001, t);
@@ -102,7 +102,7 @@ const recipes = {
   honk1: (ac) => honk(ac, { pitch: 0.85 + Math.random() * 0.35, length: 0.2 + Math.random() * 0.1 }),
   honkSad: (ac) => {
     honk(ac, { pitch: 0.95, length: 0.2 });
-    honk(ac, { start: 0.24, pitch: 0.8, length: 0.45, volume: 0.18 });
+    honk(ac, { start: 0.24, pitch: 0.8, length: 0.45, volume: 0.06 });
   },
   honkParty: (ac) => [1, 1.12, 1.26].forEach((pitch, i) => honk(ac, { start: i * 0.16, pitch, length: 0.15 })),
   egg: (ac) => [880, 1175, 1397, 1760, 2093].forEach((freq, i) => tone(ac, { freq, start: i * 0.06, length: 0.3, volume: 0.1 })),

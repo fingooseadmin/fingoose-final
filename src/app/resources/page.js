@@ -52,14 +52,14 @@ const resourceCards = [
     color: "orange"
   },
   {
-    id: "card-game",
+    id: "games",
     eyebrow: "For game day",
-    title: "Golden Egg card game",
-    copy: "A 2–6 player money trivia game with Golden Egg power-ups and Silly Goose dares. Plays right in the browser.",
+    title: "Games",
+    copy: "Free browser games that make money practice fun, starting with the Golden Egg Showdown card game.",
     image: "/assets/card-game/goose-strut.webp",
     status: "Play free",
-    action: "Play the game",
-    href: "/resources/card-game",
+    action: "Browse the games",
+    href: "/resources/games",
     color: "gold"
   },
   {

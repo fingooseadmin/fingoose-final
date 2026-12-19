@@ -18,7 +18,7 @@ const pillars = [
       { label: "Workshops", href: "/resources/workshops" },
       { label: "Online course", href: "/course" },
       { label: "Books", href: "/resources/books" },
-      { label: "Card game", href: "https://fingoose-cardgame.base44.app/" }
+      { label: "Card game", href: "/resources/games/golden-egg-showdown/" }
     ]
   },
   {

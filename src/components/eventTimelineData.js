@@ -127,7 +127,7 @@ export const timelineEvents = [
     description:
       "A quick-fire quiz game for elementary and middle schoolers: race to 100 points, and every wrong answer earns a silly goose dare.",
     icon: "spark",
-    link: "https://fingoose-cardgame.base44.app/",
+    link: "/resources/games/golden-egg-showdown/",
     linkLabel: "Play the card game",
     photos: [
       { src: "/assets/events/cardgame-01.webp", width: 1600, height: 887, alt: "The FinGoose card game deck on the game table" },
