@@ -52,6 +52,17 @@ const resourceCards = [
     color: "orange"
   },
   {
+    id: "card-game",
+    eyebrow: "For game day",
+    title: "Golden Egg card game",
+    copy: "A 2–6 player money trivia game with Golden Egg power-ups and Silly Goose dares. Plays right in the browser.",
+    image: "/assets/card-game/goose-strut.webp",
+    status: "Play free",
+    action: "Play the game",
+    href: "/resources/card-game",
+    color: "gold"
+  },
+  {
     id: "autism-kit",
     eyebrow: "For IEP classrooms",
     title: "Autism learning kit",
@@ -124,7 +135,7 @@ export default function ResourcesPage() {
                   >
                     <span className="index-card-tab">{resource.eyebrow}</span>
                     <span className="index-card-hole" aria-hidden="true" />
-                    <div className="resource-number">CARD 0{index + 1} / 05</div>
+                    <div className="resource-number">CARD 0{index + 1} / 0{resourceCards.length}</div>
                     <div className={`resource-scrap-art resource-image-${resource.id}`}>
                       <Image
                         alt=""

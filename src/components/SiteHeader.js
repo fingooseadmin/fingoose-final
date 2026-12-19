@@ -22,6 +22,7 @@ const resourceLinks = [
   { href: "/resources/books", label: "Children’s books", icon: "book" },
   { href: "/resources/workshops", label: "In-person workshops", icon: "chart" },
   { href: "/course", label: "Online course", icon: "play" },
+  { href: "/resources/card-game", label: "Golden Egg card game", icon: "spark" },
   { href: "/resources/autism-kit", label: "Autism learning kit", icon: "heart", highlight: true }
 ];
 
