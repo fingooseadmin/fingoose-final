@@ -16,6 +16,7 @@ import {
   shuffle
 } from "./cards";
 import { playSound } from "./sounds";
+import { LoadingScreen, RulesPanel, TitleScreen, useFullscreen } from "./IntroScreens";
 
 const MAX_PLAYERS = 6;
 const MIN_PLAYERS = 2;
@@ -267,9 +268,10 @@ function reducer(state, action) {
 /* ------------------------------------------------------------------ */
 
 // Overlays render into <body> so page transforms can't trap position: fixed.
-function Portal({ children }) {
+// In native fullscreen only the fullscreen element is painted, so render into it then.
+function Portal({ target, children }) {
   const [host, setHost] = useState(null);
-  useEffect(() => setHost(document.body), []);
+  useEffect(() => setHost(target || document.body), [target]);
   return host ? createPortal(<div className="ge-portal">{children}</div>, host) : null;
 }
 
@@ -709,6 +711,12 @@ export default function GoldenEggGame() {
   const deckRef = useRef(null);
   const mutedRef = useRef(false);
   const rootRef = useRef(null);
+  const [screen, setScreen] = useState("loading");
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [rootEl, setRootEl] = useState(null);
+  const fullscreen = useFullscreen(rootRef);
+  const finishLoading = useCallback(() => setScreen("title"), []);
+  useEffect(() => setRootEl(rootRef.current), []);
 
   // Load and persist the mute preference.
   useEffect(() => {
@@ -762,11 +770,47 @@ export default function GoldenEggGame() {
     return () => window.removeEventListener("keydown", onKey);
   }, [state.phase, draw]);
 
-  const playing = state.phase === "table" || state.phase === "card";
+  const inGame = screen === "game";
+  const playing = inGame && (state.phase === "table" || state.phase === "card");
+  const goToMenu = () => {
+    dispatch({ type: "reset" });
+    setScreen("title");
+  };
+  const fullscreenButton = (
+    <button
+      type="button"
+      className="ge-icon-btn"
+      aria-pressed={fullscreen.isFullscreen}
+      aria-label={fullscreen.isFullscreen ? "Exit fullscreen" : "Go fullscreen"}
+      title={fullscreen.isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+      onClick={fullscreen.toggle}
+    >
+      {fullscreen.isFullscreen ? "🗗" : "⛶"}
+    </button>
+  );
   const current = state.players[state.turn];
 
-  return (
-    <div className={`ge-root${muted ? " is-muted" : ""}`} ref={rootRef} data-phase={state.phase}>
+  const tree = (
+    <div
+      className={`ge-root${muted ? " is-muted" : ""}${fullscreen.isFullscreen ? " is-fullscreen" : ""}${fullscreen.mode === "fake" ? " is-fake-fullscreen" : ""}`}
+      ref={rootRef}
+      data-phase={state.phase}
+      data-screen={screen}
+    >
+      {screen === "loading" && <LoadingScreen onDone={finishLoading} />}
+      {screen === "title" && (
+        <TitleScreen
+          onPlay={() => { sound("turn"); setScreen("game"); }}
+          onRules={() => setRulesOpen(true)}
+          onFullscreen={fullscreen.toggle}
+          isFullscreen={fullscreen.isFullscreen}
+          muted={muted}
+          onMute={() => setMuted((m) => !m)}
+        />
+      )}
+      {rulesOpen && <RulesPanel onClose={() => setRulesOpen(false)} />}
+
+      {inGame && (
       <div className="ge-topbar">
         <div className="ge-title">
           <img src="/assets/card-game/goose-strut.webp" alt="" width={44} height={44} />
@@ -783,15 +827,18 @@ export default function GoldenEggGame() {
           <button type="button" className="ge-icon-btn" aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted((m) => !m)}>
             {muted ? "🔇" : "🔊"}
           </button>
-          {playing ? (
-            <button type="button" className="ge-btn ge-btn-ghost ge-btn-small" onClick={() => dispatch({ type: "reset" })}>
-              New game
-            </button>
-          ) : null}
+          {fullscreenButton}
+          <button type="button" className="ge-icon-btn" aria-label="How to play" title="How to play" onClick={() => setRulesOpen(true)}>
+            ?
+          </button>
+          <button type="button" className="ge-btn ge-btn-ghost ge-btn-small" onClick={goToMenu}>
+            Menu
+          </button>
         </div>
       </div>
+      )}
 
-      {state.phase === "setup" && (
+      {inGame && state.phase === "setup" && (
         <Setup
           initialNames={state.players.map((p) => p.name)}
           initialSettings={state.settings}
@@ -845,11 +892,11 @@ export default function GoldenEggGame() {
         </div>
       )}
 
-      {state.phase === "victory" && (
+      {inGame && state.phase === "victory" && (
         <Victory players={state.players} onRematch={() => dispatch({ type: "rematch" })} onReset={() => dispatch({ type: "reset" })} />
       )}
 
-      <Portal>
+      <Portal target={fullscreen.mode === "native" ? rootEl : null}>
         {state.phase === "card" && state.card ? <CardStage state={state} dispatch={dispatch} from={from} sound={sound} /> : null}
         <TurnBanner banner={state.phase === "table" ? state.banner : null} />
         <Reaction reaction={state.reaction} />
@@ -858,4 +905,8 @@ export default function GoldenEggGame() {
       <p className="sr-only" aria-live="polite">{state.log}</p>
     </div>
   );
+
+  // iPhone Safari can't fullscreen an element, so the CSS fallback lifts the
+  // whole game out of the page (page sections can trap position: fixed).
+  return fullscreen.mode === "fake" ? createPortal(tree, document.body) : tree;
 }

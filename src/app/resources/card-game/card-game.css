@@ -158,7 +158,7 @@
 .ge-discard { border: 2.5px dashed rgba(255, 255, 255, 0.7); border-radius: 12px; }
 .ge-discard img { transform: rotate(var(--tilt)); animation: ge-land 0.35s ease-out both; }
 .ge-table-prompt {
-  position: relative; margin: 26px 0 0; padding: 8px 16px; background: #fff; border-radius: 999px;
+  position: absolute; bottom: 4%; left: 50%; translate: -50% 0; white-space: nowrap; margin: 0; padding: 8px 16px; background: #fff; border-radius: 999px;
   border: 2px solid var(--ge-ink); font-weight: 600; animation: ge-rise 0.4s var(--ge-ease) both;
 }
 
@@ -387,4 +387,160 @@ button.ge-option:hover { transform: translateX(4px); border-color: var(--ge-blue
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
   }
   .ge-confetti, .ge-burst { display: none; }
+}
+
+/* ================= Loading, title screen, fullscreen ================= */
+
+.ge-root[data-screen="loading"], .ge-root[data-screen="title"] {
+  padding: 0;
+  background: #3c4cba;
+}
+
+/* ---------- Loading ---------- */
+.ge-loading {
+  min-height: 560px; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 32px;
+  color: #fff; text-align: center;
+  background: radial-gradient(circle at 50% 40%, #5566e0, #3c4cba 55%, #1d2670);
+}
+.ge-loading-egg { position: relative; width: 84px; height: 106px; animation: ge-egg-rock 0.9s ease-in-out infinite; }
+.ge-loading-shell {
+  position: absolute; inset: 0; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, #fff6c9, #ffc42e 55%, #e59a00);
+  border: 4px solid #171c45; box-shadow: 0 0 40px rgba(255, 196, 46, 0.7);
+}
+.ge-loading-crack {
+  position: absolute; left: 14px; right: 14px; top: 46%; height: 12px;
+  background: linear-gradient(135deg, transparent 33%, #171c45 33% 41%, transparent 41%) 0 0 / 16px 12px repeat-x;
+  opacity: 0.8;
+}
+.ge-loading-title { margin: 0; font-weight: 900; font-size: clamp(1.4rem, 4vw, 2rem); letter-spacing: 0.04em; text-transform: uppercase; text-shadow: 3px 3px 0 #171c45; }
+.ge-loading-bar {
+  position: relative; width: min(360px, 76vw); height: 20px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18); border: 3px solid #171c45; margin-top: 18px;
+}
+.ge-loading-bar > span {
+  position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
+  background: repeating-linear-gradient(-45deg, #ffc42e 0 10px, #ffb200 10px 20px);
+  animation: ge-stripes 0.6s linear infinite; transition: width 0.3s ease;
+}
+.ge-loading-bar img { position: absolute; bottom: 8px; width: 40px; transform: translateX(-50%); transition: left 0.3s ease; animation: ge-waddle 0.5s ease-in-out infinite; }
+.ge-loading-tip { margin: 0; font-weight: 600; opacity: 0.9; min-height: 1.5em; }
+.ge-loading-tip span { font-weight: 900; margin-left: 6px; color: #ffc42e; }
+
+/* ---------- Title screen ---------- */
+.ge-title-screen {
+  position: relative; min-height: 560px; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 36px 20px 28px; text-align: center; color: #fff;
+  background: radial-gradient(circle at 50% 45%, #6b7bff 0%, #3c4cba 45%, #1d2670 100%);
+}
+.ge-title-screen::before {
+  content: ""; position: absolute; inset: -60%; z-index: -1;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.09) 0deg 10deg, transparent 10deg 20deg);
+  animation: ge-spin 40s linear infinite;
+}
+.ge-title-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.ge-floater {
+  position: absolute; font-size: clamp(1.4rem, 3vw, 2.2rem);
+  animation: ge-drift calc(5s + var(--i) * 0.6s) ease-in-out infinite; animation-delay: calc(var(--i) * -0.7s);
+  filter: drop-shadow(2px 3px 0 rgba(23, 28, 69, 0.5));
+}
+.ge-title-cards { position: absolute; z-index: -1; bottom: -40px; left: 50%; width: 0; }
+.ge-title-cards img {
+  position: absolute; bottom: 0; width: clamp(90px, 13vw, 130px); border-radius: 10px;
+  transform-origin: 50% 120%; box-shadow: 0 6px 0 rgba(23, 28, 69, 0.4);
+  animation: ge-fan 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.ge-title-cards img:nth-child(1) { --r: -22deg; left: -190px; animation-delay: 0.15s; }
+.ge-title-cards img:nth-child(2) { --r: 0deg; left: -60px; bottom: 10px; animation-delay: 0.25s; }
+.ge-title-cards img:nth-child(3) { --r: 22deg; left: 70px; animation-delay: 0.35s; }
+
+.ge-logo { margin: 0; display: grid; justify-items: center; line-height: 0.95; animation: ge-logo-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.ge-logo-small {
+  font-size: clamp(0.85rem, 2vw, 1.05rem); font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase;
+  background: #171c45; padding: 4px 14px; border-radius: 999px; margin-bottom: 10px;
+}
+.ge-logo-big { display: flex; font-size: clamp(2.6rem, 9vw, 5.4rem); font-weight: 900; letter-spacing: -0.01em; }
+.ge-logo-big span {
+  display: inline-block; color: #ffc42e;
+  -webkit-text-stroke: 3px #171c45; paint-order: stroke fill;
+  text-shadow: 0 6px 0 #171c45;
+  animation: ge-letter 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.08s);
+}
+.ge-logo-sub {
+  margin-top: 6px; font-size: clamp(1.4rem, 4.6vw, 2.6rem); font-weight: 900; letter-spacing: 0.18em; color: #fff;
+  -webkit-text-stroke: 2px #171c45; paint-order: stroke fill; text-shadow: 0 4px 0 #171c45;
+  background: #ff8209; padding: 2px 18px 6px; border: 3px solid #171c45; border-radius: 14px; transform: rotate(-2deg);
+}
+.ge-title-goose { width: clamp(110px, 18vw, 170px); margin: 4px 0 -4px; animation: ge-hop 0.9s ease-in-out infinite; filter: drop-shadow(0 10px 0 rgba(23, 28, 69, 0.35)); }
+.ge-title-actions { display: grid; justify-items: center; gap: 12px; position: relative; }
+.ge-play-btn {
+  font: inherit; font-weight: 900; font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: 0.08em; color: #171c45;
+  padding: 14px 54px; border-radius: 20px; border: 4px solid #171c45; cursor: pointer;
+  background: linear-gradient(180deg, #ffe27a, #ffc42e 50%, #ffb200 51%, #ff9d00);
+  box-shadow: 0 8px 0 #171c45, 0 0 0 0 rgba(255, 196, 46, 0.6);
+  animation: ge-play-pulse 1.6s ease-in-out infinite;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.ge-play-btn:hover { transform: translateY(-3px) scale(1.04); }
+.ge-play-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #171c45; }
+.ge-title-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ge-title-row .ge-btn { background: #fff; }
+.ge-press-start { margin: 6px 0 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; animation: ge-blink 1.2s steps(2, start) infinite; }
+
+/* ---------- Rules panel ---------- */
+.ge-rules-overlay {
+  position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px;
+  background: rgba(13, 20, 58, 0.6); backdrop-filter: blur(3px); animation: ge-fade 0.2s ease both;
+}
+.ge-rules-panel {
+  width: min(460px, 100%); background: #fffdf6; color: #171c45; border: 4px solid #171c45; border-radius: 24px;
+  box-shadow: 8px 8px 0 #171c45; padding: 22px; display: grid; gap: 10px; animation: ge-rise 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.ge-rules-panel h3 { margin: 0; font-size: 1.5rem; font-weight: 900; }
+.ge-rules-panel ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+.ge-rules-panel li { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; line-height: 1.35; }
+.ge-rules-panel li span { font-size: 1.3rem; line-height: 1; }
+
+/* ---------- Fullscreen ---------- */
+.ge-root.is-fullscreen {
+  width: 100%; height: 100%; min-height: 100dvh; max-height: 100dvh; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.ge-root.is-fake-fullscreen { position: fixed; inset: 0; z-index: 14500; height: 100dvh; }
+.ge-root.is-fullscreen:not([data-screen="game"]) > .ge-loading,
+.ge-root.is-fullscreen:not([data-screen="game"]) > .ge-title-screen { flex: 1; min-height: 100%; }
+.ge-root.is-fullscreen[data-screen="game"] { padding: clamp(14px, 2.5vw, 32px) clamp(14px, 4vw, 56px); }
+.ge-root.is-fullscreen .ge-board, .ge-root.is-fullscreen .ge-victory, .ge-root.is-fullscreen .ge-setup { flex: 1; align-content: center; }
+.ge-root.is-fullscreen .ge-board { width: 100%; max-width: 1200px; margin: 0 auto; }
+.ge-root.is-fullscreen .ge-table-wood { width: min(100%, 560px); }
+.ge-root.is-fullscreen .ge-table { min-height: min(560px, 70vh); }
+.ge-root.is-fullscreen .ge-deck, .ge-root.is-fullscreen .ge-discard { width: clamp(100px, 15vw, 150px); }
+.ge-root:fullscreen { background-color: #fffdf6; }
+.ge-root[data-screen="loading"]:fullscreen, .ge-root[data-screen="title"]:fullscreen { background-color: #3c4cba; }
+
+@keyframes ge-egg-rock { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes ge-stripes { to { background-position: 28px 0; } }
+@keyframes ge-spin { to { transform: rotate(360deg); } }
+@keyframes ge-drift { 50% { transform: translateY(-22px) rotate(12deg); } }
+@keyframes ge-fan { from { transform: translateY(160px) rotate(0deg); opacity: 0; } to { transform: rotate(var(--r)); opacity: 1; } }
+@keyframes ge-logo-in { from { transform: scale(0.3) rotate(-8deg); opacity: 0; } }
+@keyframes ge-letter { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px) rotate(-3deg); } }
+@keyframes ge-play-pulse { 50% { box-shadow: 0 8px 0 #171c45, 0 0 0 14px rgba(255, 196, 46, 0); } 0% { box-shadow: 0 8px 0 #171c45, 0 0 0 0 rgba(255, 196, 46, 0.6); } }
+@keyframes ge-blink { to { visibility: hidden; } }
+
+@media (max-width: 560px) {
+  .ge-topbar { flex-wrap: wrap; }
+  .ge-root[data-screen="game"] .ge-title strong { font-size: 0.95rem; }
+  .ge-root[data-screen="game"] .ge-title span { font-size: 0.72rem; }
+  .ge-topbar-actions { gap: 6px; }
+  .ge-topbar-actions .ge-icon-btn { width: 36px; height: 36px; font-size: 0.95rem; }
+  .ge-table-prompt { font-size: 0.85rem; }
+  .ge-title-cards img:nth-child(1) { left: -150px; }
+  .ge-title-cards img:nth-child(3) { left: 50px; }
+  .ge-play-btn { padding: 12px 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ge-title-screen::before { animation: none; }
 }
